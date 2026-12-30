@@ -7,6 +7,7 @@ import { useShippingConfig } from '../hooks/useStoreData';
 import { getRecentIds } from '../utils/recentlyViewed';
 import { useAllProducts, useSlides, useCategories, useNewArrivals, useTestimonials } from '../hooks/useStoreData';
 import { useSEO } from '../hooks/useSEO';
+import { BOXES_CATEGORY, handleBoxesImageError } from '../utils/adminStore';
 
 function HeroSlider() {
   const slides = useSlides();
@@ -245,7 +246,10 @@ function CategoryStrip() {
                 <svg aria-hidden="true" className="h-9 w-9 text-[var(--luna-fg)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
                   <path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9" />
                 </svg>
-                {cat.img && <img src={cat.img} alt="" loading="lazy" onError={e => { e.currentTarget.hidden = true; }} className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[400ms]" />}
+                {cat.img && <img src={cat.img} alt="" loading="lazy" onError={e => {
+                  if (cat.to === BOXES_CATEGORY.to) handleBoxesImageError(e.currentTarget);
+                  else e.currentTarget.hidden = true;
+                }} className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[400ms]" />}
               </div>
             </div>
             <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--luna-fg)', textAlign: 'center', letterSpacing: '0.02em' }}>{cat.label}</span>

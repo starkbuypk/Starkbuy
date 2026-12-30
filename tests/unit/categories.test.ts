@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOXES_CATEGORY, getCategoryConfig } from '../../src/utils/adminStore';
+import { BOXES_CATEGORY, getCategoryConfig, handleBoxesImageError } from '../../src/utils/adminStore';
 
 describe('Boxes category configuration', () => {
   it('shows Boxes immediately after Couple in the default storefront', () => {
@@ -26,5 +26,18 @@ describe('Boxes category configuration', () => {
 
   it('keeps Boxes visible when the saved category list is empty', () => {
     expect(getCategoryConfig([])).toEqual([BOXES_CATEGORY]);
+  });
+
+  it('uses the bundled Premium Box photo only if the Supabase product image fails', () => {
+    const image = {
+      src: BOXES_CATEGORY.img as string,
+      hidden: false,
+      getAttribute() { return this.src; },
+    };
+    handleBoxesImageError(image as unknown as HTMLImageElement);
+    expect(image.src).toBe('/premium-box.jpg');
+    expect(image.hidden).toBe(false);
+    handleBoxesImageError(image as unknown as HTMLImageElement);
+    expect(image.hidden).toBe(true);
   });
 });
