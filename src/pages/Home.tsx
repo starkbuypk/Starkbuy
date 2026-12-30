@@ -238,12 +238,17 @@ function CategoryStrip() {
             key={cat.label}
             to={cat.to}
             style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}
-            className="img-card"
+            className="img-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--luna-fg)]"
           >
             <div style={{ overflow: 'hidden', aspectRatio: '1', background: '#EBEBEB', borderTop: 'var(--rule)' }}>
-              {cat.img && <img src={cat.img} alt={cat.label} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 400ms var(--ease-spring)' }} />}
+              <div className="relative grid h-full w-full place-items-center">
+                <svg aria-hidden="true" className="h-9 w-9 text-[var(--luna-fg)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+                  <path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9" />
+                </svg>
+                {cat.img && <img src={cat.img} alt="" loading="lazy" onError={e => { e.currentTarget.hidden = true; }} className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[400ms]" />}
+              </div>
             </div>
-            <span style={{ fontSize: '0.8125rem', fontWeight: 500, color: 'var(--luna-fg)', textAlign: 'center', letterSpacing: '0.02em' }}>{cat.label}</span>
+            <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--luna-fg)', textAlign: 'center', letterSpacing: '0.02em' }}>{cat.label}</span>
           </Link>
         ))}
       </div>

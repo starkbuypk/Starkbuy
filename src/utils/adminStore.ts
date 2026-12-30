@@ -18,13 +18,32 @@ export interface CategoryConfig {
   enabled: boolean;
 }
 
+export const BOXES_CATEGORY = {
+  label: 'Boxes',
+  to: '/collections/boxes',
+  img: '/category-boxes.webp',
+  enabled: true,
+} as const satisfies CategoryConfig;
+
 export const DEFAULT_CATEGORIES: CategoryConfig[] = [
   { label: 'Analog', to: '/collections/analog', img: 'https://images.unsplash.com/photo-1612817288484-6f916006741a?w=400&q=70&fm=webp&auto=format', enabled: true },
   { label: 'Chronograph', to: '/collections/chronograph', img: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=400&q=70&fm=webp&auto=format', enabled: true },
   { label: 'Sports', to: '/collections/sports', img: 'https://images.unsplash.com/photo-1539874754764-5a96559165b0?w=400&q=70&fm=webp&auto=format', enabled: true },
   { label: 'A+ Replica', to: '/collections/replica', img: 'https://images.unsplash.com/photo-1600003014755-ba31aa59c4b6?w=400&q=70&fm=webp&auto=format', enabled: true },
   { label: 'Automatic', to: '/collections/automatic', img: 'https://images.unsplash.com/photo-1582150264904-e0bea5ef0ad1?w=400&q=70&fm=webp&auto=format', enabled: true },
+  { label: 'Couple', to: '/collections/couple', img: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=400&q=70&fm=webp&auto=format', enabled: true },
+  BOXES_CATEGORY,
 ];
+
+export function getCategoryConfig(saved: CategoryConfig[] | null): CategoryConfig[] {
+  if (!saved) return DEFAULT_CATEGORIES;
+  if (saved.some(c => c.to === BOXES_CATEGORY.to)) return saved;
+
+  // Add the new tile to existing Supabase configs without changing their other entries.
+  const couple = saved.findIndex(c => c.label.trim().toLowerCase() === 'couple' || c.to === '/collections/couple');
+  const insertAt = couple === -1 ? saved.length : couple + 1;
+  return [...saved.slice(0, insertAt), BOXES_CATEGORY, ...saved.slice(insertAt)];
+}
 
 export interface AboutContent {
   headline: string;

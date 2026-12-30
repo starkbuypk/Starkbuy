@@ -1,4 +1,4 @@
-export type WatchCategory = 'Analog' | 'Chronograph' | 'Smart' | 'Luxury' | 'Sports' | 'Sale' | 'A+ Replica' | 'Automatic' | 'Ladies' | 'Couple';
+export type WatchCategory = 'Analog' | 'Chronograph' | 'Smart' | 'Luxury' | 'Sports' | 'Sale' | 'A+ Replica' | 'Automatic' | 'Ladies' | 'Couple' | 'Boxes';
 
 export interface ColorVariant {
   color: string;

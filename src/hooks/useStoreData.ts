@@ -4,6 +4,7 @@ import { DEFAULT_SLIDES, type HeroSlide } from '../data/slides';
 import {
   type CategoryConfig,
   DEFAULT_CATEGORIES,
+  getCategoryConfig,
   type Testimonial,
   DEFAULT_TESTIMONIALS,
   type BusinessHours,
@@ -54,11 +55,11 @@ export function useSlides(): HeroSlide[] | null {
 }
 
 export function useCategories(): CategoryConfig[] | null {
-  const [cats, setCats] = useState<CategoryConfig[] | null>(null);
+  const [cats, setCats] = useState<CategoryConfig[]>(DEFAULT_CATEGORIES);
 
   async function refresh(force = false) {
     const fromDb = await dbGetConfig<CategoryConfig[]>('categories', force);
-    const list = fromDb ?? DEFAULT_CATEGORIES;
+    const list = getCategoryConfig(fromDb);
     setCats(list.filter(c => c.enabled));
   }
 

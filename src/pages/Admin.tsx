@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useId } from 'react';
 import { Link } from 'react-router-dom';
 import { formatPrice } from '../data/products';
 import type { Product, WatchCategory, WatchGender, CaseSize, Strap, ColorVariant } from '../data/products';
@@ -7,7 +7,7 @@ import { BRAND } from '../config';
 import { DEFAULT_SLIDES, type HeroSlide } from '../data/slides';
 import {
   getNewArrivalOverrides, setNewArrivalOverrides,
-  DEFAULT_CATEGORIES, type CategoryConfig,
+  DEFAULT_CATEGORIES, getCategoryConfig, type CategoryConfig,
   getAbout, saveAbout, type AboutContent,
   getFreeShippingThreshold, saveFreeShippingThreshold,
   getShippingCost, saveShippingCost,
@@ -99,7 +99,7 @@ function AdminSkeleton() {
 type Section = 'analytics' | 'products' | 'orders' | 'coupons' | 'customers' | 'loyalty' | 'content' | 'about' | 'testimonials' | 'product-reviews' | 'hours' | 'audit' | 'settings';
 
 /* ── Constants ────────────────────────────────────────────────── */
-const ALL_CATEGORIES: WatchCategory[] = ['Analog', 'Chronograph', 'Sports', 'A+ Replica', 'Automatic', 'Sale', 'Smart', 'Luxury', 'Ladies', 'Couple'];
+const ALL_CATEGORIES: WatchCategory[] = ['Analog', 'Chronograph', 'Sports', 'A+ Replica', 'Automatic', 'Boxes', 'Ladies', 'Couple'];
 const ALL_COLORS: { label: string; hex: string }[] = [
   { label: 'Silver', hex: '#C0C0C0' },
   { label: 'Gold', hex: '#C9A84C' },
@@ -188,14 +188,19 @@ function FieldTextarea({ label, value, onChange, rows = 3, maxLength }: {
 function FieldSelect<T extends string>({ label, value, onChange, options }: {
   label: string; value: T; onChange: (v: T) => void; options: T[];
 }) {
+  const id = useId();
+  const hasOption = options.includes(value);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-      <label style={{ fontSize: '0.75rem', color: 'var(--luna-muted)', fontWeight: 500 }}>{label}</label>
+      <label htmlFor={id} style={{ fontSize: '0.875rem', color: 'var(--luna-muted)', fontWeight: 500 }}>{label}</label>
       <select
-        value={value}
+        id={id}
+        value={hasOption ? value : ''}
         onChange={e => onChange(e.target.value as T)}
-        style={{ background: 'rgba(255,255,255,0.95)', border: '1px solid rgba(26,22,20,0.12)', borderRadius: '0.5rem', padding: '0.5625rem 0.75rem', color: 'var(--luna-fg)', fontFamily: 'DM Sans, sans-serif', fontSize: '0.875rem', outline: 'none', width: '100%', boxSizing: 'border-box', cursor: 'pointer' }}
+        className="min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--luna-fg)]"
+        style={{ background: 'rgba(255,255,255,0.95)', border: '1px solid rgba(26,22,20,0.12)', borderRadius: '0.5rem', padding: '0.5625rem 0.75rem', color: 'var(--luna-fg)', fontFamily: 'DM Sans, sans-serif', fontSize: '0.875rem', width: '100%', boxSizing: 'border-box', cursor: 'pointer' }}
       >
+        {!hasOption && <option value="" disabled hidden>Keep existing category</option>}
         {options.map(o => <option key={o} value={o}>{o}</option>)}
       </select>
     </div>
@@ -1416,7 +1421,7 @@ function CategoriesPanel() {
 
   useEffect(() => {
     dbGetConfig<CategoryConfig[]>('categories').then(fromDb => {
-      if (fromDb) setCats(fromDb);
+      setCats(getCategoryConfig(fromDb));
     });
   }, []);
 
