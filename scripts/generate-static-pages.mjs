@@ -13,6 +13,11 @@ const staticPages = [
     description: 'Browse premium watches for men and women in Pakistan with cash on delivery, nationwide shipping, warranty, and easy returns.',
   },
   {
+    route: '/collections/boxes',
+    title: 'Watch Boxes in Pakistan | StarkBuy',
+    description: 'Shop watch boxes for storing, displaying, or gifting your timepieces. Cash on delivery across Pakistan.',
+  },
+  {
     route: '/about',
     title: 'About StarkBuy | Premium Watches in Pakistan',
     description: 'Learn about StarkBuy, a Pakistan-based watch store offering curated timepieces, cash on delivery, warranty, and nationwide support.',
@@ -152,7 +157,9 @@ try {
   console.warn(`Static catalog generation skipped: ${error.message}`);
 }
 
-const categories = categoryEntries(products, configuredCategories);
+const categories = categoryEntries(products, configuredCategories).filter(category =>
+  !staticPages.some(page => page.route === `/collections/${category.slug}`),
+);
 const dynamicRoutes = [
   ...categories.map(category => `/collections/${category.slug}`),
   ...products.map(product => `/product/${encodeURIComponent(product.slug)}`),

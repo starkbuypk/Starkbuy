@@ -8,6 +8,7 @@ import { ProductCard } from '../components/ProductCard';
 import { IconChevronRight } from '../components/icons/Icons';
 import { useShippingConfig } from '../hooks/useStoreData';
 import { BRAND } from '../config';
+import { BOXES_CATEGORY } from '../utils/adminStore';
 const GENDERS: WatchGender[] = ['Men', 'Women', 'Unisex'];
 const PAGE_SIZE = 12;
 
@@ -119,7 +120,9 @@ export default function Collections() {
   const CATEGORIES = (allCats ?? []).map(c => c.label) as WatchCategory[];
   const [sort, setSort] = useState<SortValue>('popular');
   const [page, setPage] = useState(1);
-  const [activeCategory, setActiveCategory] = useState<WatchCategory | 'All'>('All');
+  const [activeCategory, setActiveCategory] = useState<WatchCategory | 'All'>(() =>
+    category?.toLowerCase() === 'boxes' ? BOXES_CATEGORY.label : 'All',
+  );
   const [activeGender, setActiveGender] = useState<WatchGender | 'All'>('All');
   const [inStockOnly, setInStockOnly] = useState(false);
 
@@ -127,6 +130,11 @@ export default function Collections() {
   useEffect(() => {
     if (!category) return;
     const normalizedParam = category.toLowerCase().replace(/[^a-z]/g, '');
+    if (normalizedParam === 'boxes') {
+      setActiveCategory(BOXES_CATEGORY.label);
+      setPage(1);
+      return;
+    }
     const configuredCategory = (allCats ?? []).find(c => {
       const configuredSlug = c.to.split('/').filter(Boolean).pop() ?? '';
       const labelSlug = c.label.toLowerCase().replace(/[^a-z]/g, '');
@@ -137,9 +145,11 @@ export default function Collections() {
   }, [category, allCats]);
 
   const catLabel = activeCategory === 'All' ? 'All Watches' : activeCategory;
+  const isBoxes = activeCategory === BOXES_CATEGORY.label;
+  const collectionTitle = isBoxes ? 'Watch Boxes in Pakistan' : `${catLabel} Watches in Pakistan`;
   useSEO({
-    title: activeCategory === 'All' ? 'Shop All Watches | StarkBuy Pakistan' : `${catLabel} Watches in Pakistan | StarkBuy`,
-    description: `Browse ${catLabel.toLowerCase()} watches in Pakistan. Cash on delivery available. Free shipping on orders above ${BRAND.currencySymbol} ${freeShipThreshold.toLocaleString()}. Shop now at StarkBuy.`,
+    title: activeCategory === 'All' ? 'Shop All Watches | StarkBuy Pakistan' : `${collectionTitle} | StarkBuy`,
+    description: `Browse ${isBoxes ? 'watch boxes' : `${catLabel.toLowerCase()} watches`} in Pakistan. Cash on delivery available. Free shipping on orders above ${BRAND.currencySymbol} ${freeShipThreshold.toLocaleString()}. Shop now at StarkBuy.`,
     canonical: activeCategory === 'All' ? '/collections' : `/collections/${activeCategory.toLowerCase().replace(/[^a-z]/g, '')}`,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -197,7 +207,7 @@ export default function Collections() {
         <h1 className="font-display" style={{ fontSize: 'clamp(1.5rem, 3vw, 2.25rem)', fontWeight: 600, letterSpacing: '-0.02em', margin: 0 }}>
           {activeCategory === 'All'
             ? 'Buy Watches Online in Pakistan'
-            : `${activeCategory} Watches in Pakistan`}
+            : collectionTitle}
         </h1>
       </div>
 
@@ -207,6 +217,7 @@ export default function Collections() {
           <button
             key={cat}
             onClick={() => handleCategoryChange(cat)}
+            aria-pressed={activeCategory === cat}
             className={`chip${activeCategory === cat ? ' active' : ''}`}
           >
             {cat === 'All' ? 'All Watches' : cat}
@@ -235,7 +246,7 @@ export default function Collections() {
         </label>
 
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <span style={{ fontSize: '0.875rem', color: 'var(--luna-muted)', whiteSpace: 'nowrap' }}>{filtered.length} watches</span>
+          <span style={{ fontSize: '0.875rem', color: 'var(--luna-muted)', whiteSpace: 'nowrap' }}>{filtered.length} {isBoxes ? (filtered.length === 1 ? 'box' : 'boxes') : 'watches'}</span>
           <SortDropdown sort={sort} onChange={handleSortChange} />
         </div>
       </div>
@@ -243,7 +254,7 @@ export default function Collections() {
       {/* Grid */}
       {filtered.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '6rem 0', color: 'var(--luna-muted)' }}>
-          <p style={{ fontSize: '1.0625rem', marginBottom: '1.25rem' }}>No watches match your filters.</p>
+          <p style={{ fontSize: '1.0625rem', marginBottom: '1.25rem' }}>No {isBoxes ? 'watch boxes' : 'watches'} match your filters.</p>
           <button onClick={() => { setActiveCategory('All'); setActiveGender('All'); setInStockOnly(false); setPage(1); }} className="btn btn-outline">
             Clear filters
           </button>
@@ -284,6 +295,8 @@ const CATEGORY_SEO: Record<string, string> = {
 
   Couple: `Shop Couple watches in Pakistan at StarkBuy — matching his-and-hers timepiece sets perfect for weddings, anniversaries, and gifts. Our Couple watch sets feature coordinating designs in matching finishes with complementary case sizes for men and women. Available in Analog and Quartz styles. Order online with cash on delivery across Pakistan.`,
 
+  Boxes: 'Browse watch boxes for storing, displaying, or gifting your timepieces. Cash on delivery is available across Pakistan.',
+
   Sale: `Browse discounted watches on sale at StarkBuy Pakistan. Get the best deals on premium Analog, Chronograph, Sports, and Luxury watches at reduced prices. All sale watches come with the same 12-month warranty and 7-day return policy. Cash on delivery available nationwide. Stock is limited — shop now before they sell out.`,
 };
 
@@ -292,7 +305,7 @@ function CategorySeoText({ category, freeShippingThreshold }: { category: string
   return (
     <div style={{ marginTop: '3rem', borderTop: 'var(--rule)', paddingTop: '2rem' }}>
       <p className="eyebrow" style={{ margin: '0 0 0.75rem', color: 'var(--luna-muted)' }}>
-        About {category === 'All' ? 'Our Collection' : `${category} Watches`}
+        About {category === 'All' ? 'Our Collection' : category === BOXES_CATEGORY.label ? 'Watch Boxes' : `${category} Watches`}
       </p>
       <p style={{ fontSize: '0.875rem', color: 'var(--luna-muted)', lineHeight: 1.8, maxWidth: 760 }}>
         {text} Free delivery is available on orders above {BRAND.currencySymbol} {freeShippingThreshold.toLocaleString()}.
