@@ -3,12 +3,12 @@ import { useParams, Link } from 'react-router-dom';
 import { useSEO } from '../hooks/useSEO';
 import { formatPrice } from '../data/products';
 import type { WatchCategory, WatchGender } from '../data/products';
-import { useAllProducts, useCategories } from '../hooks/useStoreData';
+import { useProductCatalog, useCategories } from '../hooks/useStoreData';
 import { ProductCard } from '../components/ProductCard';
 import { IconChevronRight } from '../components/icons/Icons';
 import { useShippingConfig } from '../hooks/useStoreData';
 import { BRAND } from '../config';
-import { BOXES_CATEGORY } from '../utils/adminStore';
+import { BOXES_CATEGORY, handleBoxesImageError } from '../utils/adminStore';
 const GENDERS: WatchGender[] = ['Men', 'Women', 'Unisex'];
 const PAGE_SIZE = 12;
 
@@ -113,37 +113,24 @@ function Pagination({ page, total, pageSize, onChange }: { page: number; total: 
 
 export default function Collections() {
   const { category } = useParams<{ category?: string }>();
+  return <CollectionListing key={category ?? ''} category={category} />;
+}
+
+function CollectionListing({ category }: { category?: string }) {
   const { threshold: freeShipThreshold } = useShippingConfig();
-  const products = useAllProducts();
-  const allCats = useCategories();
-  // Only enabled categories from admin panel — already filtered by hook
-  const CATEGORIES = (allCats ?? []).map(c => c.label) as WatchCategory[];
+  const { products, loading } = useProductCatalog();
+  const categories = useCategories() ?? [];
   const [sort, setSort] = useState<SortValue>('popular');
   const [page, setPage] = useState(1);
-  const [activeCategory, setActiveCategory] = useState<WatchCategory | 'All'>(() =>
-    category?.toLowerCase() === 'boxes' ? BOXES_CATEGORY.label : 'All',
-  );
   const [activeGender, setActiveGender] = useState<WatchGender | 'All'>('All');
   const [inStockOnly, setInStockOnly] = useState(false);
 
-  // Set initial category from URL param once categories load from Supabase
-  useEffect(() => {
-    if (!category) return;
-    const normalizedParam = category.toLowerCase().replace(/[^a-z]/g, '');
-    if (normalizedParam === 'boxes') {
-      setActiveCategory(BOXES_CATEGORY.label);
-      setPage(1);
-      return;
-    }
-    const configuredCategory = (allCats ?? []).find(c => {
-      const configuredSlug = c.to.split('/').filter(Boolean).pop() ?? '';
-      const labelSlug = c.label.toLowerCase().replace(/[^a-z]/g, '');
-      return configuredSlug.toLowerCase().replace(/[^a-z]/g, '') === normalizedParam || labelSlug === normalizedParam;
-    });
-    if (configuredCategory) setActiveCategory(configuredCategory.label as WatchCategory);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, allCats]);
-
+  const normalize = (value: string) => value.toLowerCase().replace(/[^a-z]/g, '');
+  const slug = normalize(category ?? '');
+  const selected = slug === 'boxes' ? BOXES_CATEGORY : slug ? categories.find(c =>
+    normalize(c.to.split('/').filter(Boolean).pop() ?? '') === slug || normalize(c.label) === slug,
+  ) : undefined;
+  const activeCategory = (selected?.label ?? 'All') as WatchCategory | 'All';
   const catLabel = activeCategory === 'All' ? 'All Watches' : activeCategory;
   const isBoxes = activeCategory === BOXES_CATEGORY.label;
   const collectionTitle = isBoxes ? 'Watch Boxes in Pakistan' : `${catLabel} Watches in Pakistan`;
@@ -179,10 +166,6 @@ export default function Collections() {
 
   const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  function handleCategoryChange(cat: WatchCategory | 'All') {
-    setActiveCategory(cat);
-    setPage(1);
-  }
   function handleSortChange(s: SortValue) {
     setSort(s);
     setPage(1);
@@ -218,7 +201,7 @@ export default function Collections() {
               width={1344}
               height={756}
               className="absolute inset-0 h-full w-full object-cover"
-              onError={event => { event.currentTarget.hidden = true; }}
+              onError={event => handleBoxesImageError(event.currentTarget)}
             />
           </div>
         )}
@@ -226,15 +209,15 @@ export default function Collections() {
 
       {/* Category chips — flat, no pills */}
       <div style={{ display: 'flex', gap: '0.375rem', flexWrap: 'wrap', marginBottom: '1.75rem' }}>
-        {(['All', ...CATEGORIES] as const).map(cat => (
-          <button
-            key={cat}
-            onClick={() => handleCategoryChange(cat)}
-            aria-pressed={activeCategory === cat}
-            className={`chip${activeCategory === cat ? ' active' : ''}`}
+        {[{ label: 'All', to: '/collections' }, ...categories].map(cat => (
+          <Link
+            key={cat.to}
+            to={cat.to}
+            aria-current={activeCategory === cat.label ? 'page' : undefined}
+            className={`chip no-underline${activeCategory === cat.label ? ' active' : ''}`}
           >
-            {cat === 'All' ? 'All Watches' : cat}
-          </button>
+            {cat.label === 'All' ? 'All Watches' : cat.label}
+          </Link>
         ))}
       </div>
 
@@ -259,16 +242,18 @@ export default function Collections() {
         </label>
 
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <span style={{ fontSize: '0.875rem', color: 'var(--luna-muted)', whiteSpace: 'nowrap' }}>{filtered.length} {isBoxes ? (filtered.length === 1 ? 'box' : 'boxes') : 'watches'}</span>
+          {!loading && <span style={{ fontSize: '0.875rem', color: 'var(--luna-muted)', whiteSpace: 'nowrap' }}>{filtered.length} {isBoxes ? (filtered.length === 1 ? 'box' : 'boxes') : 'watches'}</span>}
           <SortDropdown sort={sort} onChange={handleSortChange} />
         </div>
       </div>
 
       {/* Grid */}
-      {filtered.length === 0 ? (
+      {loading ? (
+        <p role="status" className="py-12 text-center text-sm text-[var(--luna-muted)]">Loading {isBoxes ? 'watch boxes' : 'watches'}…</p>
+      ) : filtered.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '6rem 0', color: 'var(--luna-muted)' }}>
           <p style={{ fontSize: '1.0625rem', marginBottom: '1.25rem' }}>No {isBoxes ? 'watch boxes' : 'watches'} match your filters.</p>
-          <button onClick={() => { setActiveCategory('All'); setActiveGender('All'); setInStockOnly(false); setPage(1); }} className="btn btn-outline">
+          <button onClick={() => { setActiveGender('All'); setInStockOnly(false); setPage(1); }} className="btn btn-outline">
             Clear filters
           </button>
         </div>

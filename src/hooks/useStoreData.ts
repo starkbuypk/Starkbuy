@@ -17,12 +17,14 @@ export const EV_PRODUCTS   = 'sb-products-updated';
 export const EV_SLIDES     = 'sb-slides-updated';
 export const EV_CATEGORIES = 'sb-categories-updated';
 
-export function useAllProducts(): Product[] {
+export function useProductCatalog() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
 
   async function refresh(force = false) {
     const list = await dbGetProducts(force);
     setProducts(list);
+    setLoading(false);
   }
 
   useEffect(() => {
@@ -32,7 +34,11 @@ export function useAllProducts(): Product[] {
     return () => window.removeEventListener(EV_PRODUCTS, handleRefresh);
   }, []);
 
-  return products;
+  return { products, loading };
+}
+
+export function useAllProducts(): Product[] {
+  return useProductCatalog().products;
 }
 
 export function useSlides(): HeroSlide[] | null {

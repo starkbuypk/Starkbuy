@@ -21,9 +21,17 @@ export interface CategoryConfig {
 export const BOXES_CATEGORY = {
   label: 'Boxes',
   to: '/collections/boxes',
-  img: '/premium-box.jpg',
+  img: 'https://yfgxtattyuoovrriirtf.supabase.co/storage/v1/object/public/product-images/1798642135052-sn1uhesx8h.jpg',
   enabled: true,
 } as const satisfies CategoryConfig;
+
+export function handleBoxesImageError(image: HTMLImageElement) {
+  if (image.getAttribute('src') === BOXES_CATEGORY.img) {
+    image.src = '/premium-box.jpg';
+  } else {
+    image.hidden = true;
+  }
+}
 
 export const DEFAULT_CATEGORIES: CategoryConfig[] = [
   { label: 'Analog', to: '/collections/analog', img: 'https://images.unsplash.com/photo-1612817288484-6f916006741a?w=400&q=70&fm=webp&auto=format', enabled: true },
