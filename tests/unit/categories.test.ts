@@ -17,14 +17,14 @@ describe('Boxes category configuration', () => {
     expect(saved).toEqual([couple, other]);
   });
 
-  it('keeps an already configured Boxes tile instead of duplicating it', () => {
-    const saved = [{ ...BOXES_CATEGORY, img: '/custom-boxes.webp', enabled: false }];
-    expect(getCategoryConfig(saved)).toEqual(saved);
+  it('ignores saved image, name, and visibility overrides without adding duplicate Boxes tiles', () => {
+    const stale = { ...BOXES_CATEGORY, label: 'Old Box Name', img: '/custom-boxes.webp', enabled: false };
+    const saved = [stale, { ...BOXES_CATEGORY }];
+    expect(getCategoryConfig(saved)).toEqual([BOXES_CATEGORY]);
+    expect(saved[0]).toEqual(stale);
   });
 
-  it('fills in the default photo for a saved Boxes tile with no image', () => {
-    const saved = [{ ...BOXES_CATEGORY, img: '', enabled: false }];
-    expect(getCategoryConfig(saved)).toEqual([{ ...BOXES_CATEGORY, enabled: false }]);
-    expect(saved[0].img).toBe('');
+  it('keeps Boxes visible when the saved category list is empty', () => {
+    expect(getCategoryConfig([])).toEqual([BOXES_CATEGORY]);
   });
 });

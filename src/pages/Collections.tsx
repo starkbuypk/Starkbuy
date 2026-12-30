@@ -214,9 +214,9 @@ export default function Collections() {
             <span aria-hidden="true" className="text-sm text-[var(--luna-fg)]">Watch Boxes</span>
             <img
               src={BOXES_CATEGORY.img}
-              alt="Brown leather watch box with a cream cushion holding a gold and silver watch"
-              width={640}
-              height={640}
+              alt="Premium Box product photo"
+              width={1344}
+              height={756}
               className="absolute inset-0 h-full w-full object-cover"
               onError={event => { event.currentTarget.hidden = true; }}
             />
