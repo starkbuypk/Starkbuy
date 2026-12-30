@@ -7,7 +7,7 @@ import { BRAND } from '../config';
 import { DEFAULT_SLIDES, type HeroSlide } from '../data/slides';
 import {
   getNewArrivalOverrides, setNewArrivalOverrides,
-  DEFAULT_CATEGORIES, getCategoryConfig, type CategoryConfig,
+  BOXES_CATEGORY, DEFAULT_CATEGORIES, getCategoryConfig, type CategoryConfig,
   getAbout, saveAbout, type AboutContent,
   getFreeShippingThreshold, saveFreeShippingThreshold,
   getShippingCost, saveShippingCost,
@@ -1474,9 +1474,11 @@ function CategoriesPanel() {
               </div>
               {cat.img && <img src={cat.img} alt={cat.label} style={{ width: 48, height: 40, objectFit: 'cover', borderRadius: '0.375rem', flexShrink: 0, opacity: cat.enabled ? 1 : 0.4 }} />}
               <span style={{ fontWeight: 600, fontSize: '0.9375rem', flex: 1, color: cat.enabled ? 'var(--luna-fg)' : 'var(--luna-muted)' }}>{cat.label}</span>
-              <Toggle checked={cat.enabled} onChange={() => toggleCat(cat.label)} />
+              {cat.to === BOXES_CATEGORY.to
+                ? <span className="text-sm text-[var(--luna-muted)]">Always visible</span>
+                : <Toggle checked={cat.enabled} onChange={() => toggleCat(cat.label)} />}
             </div>
-            {cat.enabled && (
+            {cat.enabled && cat.to !== BOXES_CATEGORY.to && (
               <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(26,22,20,0.06)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.8rem', color: 'var(--luna-muted)', marginBottom: '0.25rem' }}>Category Name</label>

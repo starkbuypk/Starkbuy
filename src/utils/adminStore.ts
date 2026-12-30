@@ -21,7 +21,7 @@ export interface CategoryConfig {
 export const BOXES_CATEGORY = {
   label: 'Boxes',
   to: '/collections/boxes',
-  img: '/category-boxes.webp',
+  img: '/premium-box.jpg',
   enabled: true,
 } as const satisfies CategoryConfig;
 
@@ -37,11 +37,12 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
 
 export function getCategoryConfig(saved: CategoryConfig[] | null): CategoryConfig[] {
   if (!saved) return DEFAULT_CATEGORIES;
-  const boxes = saved.find(c => c.to === BOXES_CATEGORY.to);
-  if (boxes) {
-    return boxes.img?.trim()
-      ? saved
-      : saved.map(c => c === boxes ? { ...c, img: BOXES_CATEGORY.img } : c);
+  const boxesIndex = saved.findIndex(c => c.to === BOXES_CATEGORY.to);
+  if (boxesIndex !== -1) {
+    // Keep the saved position, but ignore all editable fields on this built-in category.
+    return saved.flatMap((c, i) =>
+      i === boxesIndex ? [BOXES_CATEGORY] : c.to === BOXES_CATEGORY.to ? [] : [c],
+    );
   }
 
   // Add the new tile to existing Supabase configs without changing their other entries.
