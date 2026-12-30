@@ -203,12 +203,25 @@ export default function Collections() {
         )}
       </nav>
 
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.75rem' }}>
+      <div className={isBoxes ? 'mb-7 grid items-center gap-5 sm:grid-cols-[1fr_14rem]' : 'mb-7'}>
         <h1 className="font-display" style={{ fontSize: 'clamp(1.5rem, 3vw, 2.25rem)', fontWeight: 600, letterSpacing: '-0.02em', margin: 0 }}>
           {activeCategory === 'All'
             ? 'Buy Watches Online in Pakistan'
             : collectionTitle}
         </h1>
+        {isBoxes && (
+          <div className="relative grid aspect-square w-full max-w-56 place-items-center overflow-hidden bg-[#EBEBEB]">
+            <span aria-hidden="true" className="text-sm text-[var(--luna-fg)]">Watch Boxes</span>
+            <img
+              src={BOXES_CATEGORY.img}
+              alt="Brown leather watch box with a cream cushion holding a gold and silver watch"
+              width={640}
+              height={640}
+              className="absolute inset-0 h-full w-full object-cover"
+              onError={event => { event.currentTarget.hidden = true; }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Category chips — flat, no pills */}
