@@ -37,7 +37,12 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
 
 export function getCategoryConfig(saved: CategoryConfig[] | null): CategoryConfig[] {
   if (!saved) return DEFAULT_CATEGORIES;
-  if (saved.some(c => c.to === BOXES_CATEGORY.to)) return saved;
+  const boxes = saved.find(c => c.to === BOXES_CATEGORY.to);
+  if (boxes) {
+    return boxes.img?.trim()
+      ? saved
+      : saved.map(c => c === boxes ? { ...c, img: BOXES_CATEGORY.img } : c);
+  }
 
   // Add the new tile to existing Supabase configs without changing their other entries.
   const couple = saved.findIndex(c => c.label.trim().toLowerCase() === 'couple' || c.to === '/collections/couple');

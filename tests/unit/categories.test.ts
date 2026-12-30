@@ -21,4 +21,10 @@ describe('Boxes category configuration', () => {
     const saved = [{ ...BOXES_CATEGORY, img: '/custom-boxes.webp', enabled: false }];
     expect(getCategoryConfig(saved)).toEqual(saved);
   });
+
+  it('fills in the default photo for a saved Boxes tile with no image', () => {
+    const saved = [{ ...BOXES_CATEGORY, img: '', enabled: false }];
+    expect(getCategoryConfig(saved)).toEqual([{ ...BOXES_CATEGORY, enabled: false }]);
+    expect(saved[0].img).toBe('');
+  });
 });
