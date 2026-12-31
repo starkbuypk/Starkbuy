@@ -5,7 +5,7 @@ import { IconArrowRight, IconChevronLeft, IconChevronRight, IconTruck, IconShiel
 import { BRAND } from '../config';
 import { useShippingConfig } from '../hooks/useStoreData';
 import { getRecentIds } from '../utils/recentlyViewed';
-import { useAllProducts, useSlides, useCategories, useNewArrivals, useTestimonials } from '../hooks/useStoreData';
+import { useAllProducts, useSlides, useCategoryCatalog, useNewArrivals, useTestimonials } from '../hooks/useStoreData';
 import { useSEO } from '../hooks/useSEO';
 import { BOXES_CATEGORY, handleBoxesImageError } from '../utils/adminStore';
 
@@ -223,10 +223,10 @@ function UspStrip() {
 
 /* ── Category Strip ───────────────────────────────────────────── */
 function CategoryStrip() {
-  const cats = useCategories();
+  const { categories, hasSnapshot, loading } = useCategoryCatalog();
 
   return (
-    <section style={{ maxWidth: 1280, margin: '0 auto', padding: '2.5rem 1.25rem 0' }}>
+    <section aria-label="Browse by category" style={{ maxWidth: 1280, margin: '0 auto', padding: '2.5rem 1.25rem 0' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.5rem' }}>
         <p className="eyebrow" style={{ margin: 0 }}>Browse by category</p>
         <Link to="/collections" style={{ color: 'var(--luna-1)', fontSize: '0.875rem', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.375rem', fontWeight: 500 }}>
@@ -234,19 +234,27 @@ function CategoryStrip() {
         </Link>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.75rem' }}>
-        {(cats ?? []).map(cat => (
+        {!hasSnapshot && Array.from({ length: 7 }, (_, index) => (
+          <div key={`reserved-${index}`} aria-hidden="true">
+            <div className="aspect-square bg-[#EBEBEB]" />
+            <div className="mt-2 h-[1.3125rem]" />
+          </div>
+        ))}
+        {categories.map(cat => (
           <Link
-            key={cat.label}
+            key={cat.to}
             to={cat.to}
             style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}
             className="img-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--luna-fg)]"
           >
             <div style={{ overflow: 'hidden', aspectRatio: '1', background: '#EBEBEB', borderTop: 'var(--rule)' }}>
               <div className="relative grid h-full w-full place-items-center">
-                <svg aria-hidden="true" className="h-9 w-9 text-[var(--luna-fg)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-                  <path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9" />
-                </svg>
-                {cat.img && <img src={cat.img} alt="" loading="lazy" onError={e => {
+                {!cat.img && (
+                  <svg aria-hidden="true" className="h-9 w-9 text-[var(--luna-fg)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+                    <path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9" />
+                  </svg>
+                )}
+                {cat.img && <img key={cat.img} src={cat.img} alt="" loading="lazy" decoding="async" onError={e => {
                   if (cat.to === BOXES_CATEGORY.to) handleBoxesImageError(e.currentTarget);
                   else e.currentTarget.hidden = true;
                 }} className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[400ms]" />}
@@ -256,6 +264,9 @@ function CategoryStrip() {
           </Link>
         ))}
       </div>
+      {!hasSnapshot && <p role="status" className="mt-3 text-sm text-[var(--luna-muted)]">
+        {loading ? 'Loading categories…' : 'Categories are temporarily unavailable. Try refreshing the page.'}
+      </p>}
     </section>
   );
 }
