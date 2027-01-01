@@ -21,9 +21,17 @@ export interface CategoryConfig {
 export const BOXES_CATEGORY = {
   label: 'Boxes',
   to: '/collections/boxes',
-  img: '/category-boxes.webp',
+  img: 'https://yfgxtattyuoovrriirtf.supabase.co/storage/v1/object/public/product-images/1798642135052-sn1uhesx8h.jpg',
   enabled: true,
 } as const satisfies CategoryConfig;
+
+export function handleBoxesImageError(image: HTMLImageElement) {
+  if (image.getAttribute('src') === BOXES_CATEGORY.img) {
+    image.src = '/premium-box.jpg';
+  } else {
+    image.hidden = true;
+  }
+}
 
 export const DEFAULT_CATEGORIES: CategoryConfig[] = [
   { label: 'Analog', to: '/collections/analog', img: 'https://images.unsplash.com/photo-1612817288484-6f916006741a?w=400&q=70&fm=webp&auto=format', enabled: true },
@@ -37,7 +45,13 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
 
 export function getCategoryConfig(saved: CategoryConfig[] | null): CategoryConfig[] {
   if (!saved) return DEFAULT_CATEGORIES;
-  if (saved.some(c => c.to === BOXES_CATEGORY.to)) return saved;
+  const boxesIndex = saved.findIndex(c => c.to === BOXES_CATEGORY.to);
+  if (boxesIndex !== -1) {
+    // Keep the saved position, but ignore all editable fields on this built-in category.
+    return saved.flatMap((c, i) =>
+      i === boxesIndex ? [BOXES_CATEGORY] : c.to === BOXES_CATEGORY.to ? [] : [c],
+    );
+  }
 
   // Add the new tile to existing Supabase configs without changing their other entries.
   const couple = saved.findIndex(c => c.label.trim().toLowerCase() === 'couple' || c.to === '/collections/couple');

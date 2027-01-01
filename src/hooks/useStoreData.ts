@@ -3,7 +3,7 @@ import type { Product } from '../data/products';
 import { DEFAULT_SLIDES, type HeroSlide } from '../data/slides';
 import {
   type CategoryConfig,
-  DEFAULT_CATEGORIES,
+  BOXES_CATEGORY,
   getCategoryConfig,
   type Testimonial,
   DEFAULT_TESTIMONIALS,
@@ -11,18 +11,21 @@ import {
   DEFAULT_BUSINESS_HOURS,
 } from '../utils/adminStore';
 import { dbGetProducts, dbGetConfig, dbGetReviewStats } from '../utils/supabaseStore';
+import { isCategorySnapshot, readCategorySnapshot, saveCategorySnapshot } from '../utils/categorySnapshot';
 
 // Custom events dispatched by Admin.tsx after any save
 export const EV_PRODUCTS   = 'sb-products-updated';
 export const EV_SLIDES     = 'sb-slides-updated';
 export const EV_CATEGORIES = 'sb-categories-updated';
 
-export function useAllProducts(): Product[] {
+export function useProductCatalog() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
 
   async function refresh(force = false) {
     const list = await dbGetProducts(force);
     setProducts(list);
+    setLoading(false);
   }
 
   useEffect(() => {
@@ -32,7 +35,11 @@ export function useAllProducts(): Product[] {
     return () => window.removeEventListener(EV_PRODUCTS, handleRefresh);
   }, []);
 
-  return products;
+  return { products, loading };
+}
+
+export function useAllProducts(): Product[] {
+  return useProductCatalog().products;
 }
 
 export function useSlides(): HeroSlide[] | null {
@@ -54,23 +61,40 @@ export function useSlides(): HeroSlide[] | null {
   return slides;
 }
 
-export function useCategories(): CategoryConfig[] | null {
-  const [cats, setCats] = useState<CategoryConfig[]>(DEFAULT_CATEGORIES);
+let latestCategories: CategoryConfig[] | null = null;
 
-  async function refresh(force = false) {
-    const fromDb = await dbGetConfig<CategoryConfig[]>('categories', force);
-    const list = getCategoryConfig(fromDb);
-    setCats(list.filter(c => c.enabled));
-  }
-
+export function useCategoryCatalog() {
+  const [snapshot, setSnapshot] = useState(() => latestCategories ?? readCategorySnapshot());
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
+    let requestId = 0;
+    async function refresh(force = false) {
+      const id = ++requestId;
+      const value = await dbGetConfig<unknown>('categories', force);
+      if (id !== requestId) return;
+      if (isCategorySnapshot(value)) {
+        latestCategories = value;
+        saveCategorySnapshot(value);
+        setSnapshot(value);
+      }
+      setLoading(false);
+    }
+
     refresh();
     const handleRefresh = () => refresh(true);
     window.addEventListener(EV_CATEGORIES, handleRefresh);
-    return () => window.removeEventListener(EV_CATEGORIES, handleRefresh);
+    return () => {
+      requestId++;
+      window.removeEventListener(EV_CATEGORIES, handleRefresh);
+    };
   }, []);
 
-  return cats;
+  const categories = snapshot ? getCategoryConfig(snapshot).filter(c => c.enabled) : [BOXES_CATEGORY];
+  return { categories, hasSnapshot: snapshot !== null, loading };
+}
+
+export function useCategories(): CategoryConfig[] {
+  return useCategoryCatalog().categories;
 }
 
 export function useNewArrivals(allProducts: Product[]): Product[] {

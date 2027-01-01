@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOXES_CATEGORY, getCategoryConfig } from '../../src/utils/adminStore';
+import { BOXES_CATEGORY, getCategoryConfig, handleBoxesImageError } from '../../src/utils/adminStore';
 
 describe('Boxes category configuration', () => {
   it('shows Boxes immediately after Couple in the default storefront', () => {
@@ -17,8 +17,27 @@ describe('Boxes category configuration', () => {
     expect(saved).toEqual([couple, other]);
   });
 
-  it('keeps an already configured Boxes tile instead of duplicating it', () => {
-    const saved = [{ ...BOXES_CATEGORY, img: '/custom-boxes.webp', enabled: false }];
-    expect(getCategoryConfig(saved)).toEqual(saved);
+  it('ignores saved image, name, and visibility overrides without adding duplicate Boxes tiles', () => {
+    const stale = { ...BOXES_CATEGORY, label: 'Old Box Name', img: '/custom-boxes.webp', enabled: false };
+    const saved = [stale, { ...BOXES_CATEGORY }];
+    expect(getCategoryConfig(saved)).toEqual([BOXES_CATEGORY]);
+    expect(saved[0]).toEqual(stale);
+  });
+
+  it('keeps Boxes visible when the saved category list is empty', () => {
+    expect(getCategoryConfig([])).toEqual([BOXES_CATEGORY]);
+  });
+
+  it('uses the bundled Premium Box photo only if the Supabase product image fails', () => {
+    const image = {
+      src: BOXES_CATEGORY.img as string,
+      hidden: false,
+      getAttribute() { return this.src; },
+    };
+    handleBoxesImageError(image as unknown as HTMLImageElement);
+    expect(image.src).toBe('/premium-box.jpg');
+    expect(image.hidden).toBe(false);
+    handleBoxesImageError(image as unknown as HTMLImageElement);
+    expect(image.hidden).toBe(true);
   });
 });
